@@ -1,9 +1,155 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:m="using:Translator.Models"
         x:Class="Translator.Views.MainWindow"
         Title="YMH219 Çeviri"
         Width="1180" Height="740" MinWidth="980" MinHeight="600"
         WindowStartupLocation="CenterScreen">
-    <TextBlock Text="Çok Dilli Sözlük ve Çeviri" HorizontalAlignment="Center" VerticalAlignment="Center"
-               FontSize="22" />
+
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#F7F7F8" />
+            <Setter Property="BorderBrush" Value="#E2E2E6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12" />
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,8" />
+        </Style>
+        <Style Selector="TextBlock.hint">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="#666" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBox.metin">
+            <Setter Property="AcceptsReturn" Value="True" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="Padding" Value="12" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel Margin="16">
+
+        <!-- Başlık ve durum -->
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Çok Dilli Sözlük ve Çeviri" FontSize="22" FontWeight="SemiBold" />
+                <TextBlock Text="MyMemory çeviri API'si · HttpClient · async/await · System.Text.Json"
+                           Foreground="#666" />
+            </StackPanel>
+            <Border Grid.Column="1" CornerRadius="16" Padding="14,6" Background="#EEEEEE" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Ellipse Name="StatusDot" Width="10" Height="10" Fill="#2E7D32" VerticalAlignment="Center" />
+                    <TextBlock Name="StatusText" Text="Hazır" FontWeight="SemiBold" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <TextBlock DockPanel.Dock="Bottom" HorizontalAlignment="Center" FontSize="11" Foreground="#999"
+                   Margin="0,8,0,0" Text="Neva Yıldız · 250541034 · YMH 219" />
+        <TextBlock DockPanel.Dock="Bottom" Name="MessageText" TextWrapping="Wrap" Margin="0,8,0,0" IsVisible="False" />
+
+        <!-- ================= Sağ panel: geçmiş ================= -->
+        <Border DockPanel.Dock="Right" Classes="card" Width="340" Margin="16,0,0,0">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Classes="section" Name="GecmisBaslik" Text="Çeviri Geçmişi" />
+                <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="0,8,0,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Button Name="GecmisKaydetButton" Content="Dosyaya Kaydet" Click="OnGecmisKaydetClick" />
+                        <Button Name="GecmisTemizleButton" Content="Geçmişi Temizle" Click="OnGecmisTemizleClick" />
+                    </StackPanel>
+                    <TextBlock Classes="hint" Text="Bir kayda tıklayınca metin ve çeviri yeniden açılır. Geçmiş otomatik saklanır." />
+                </StackPanel>
+                <Border BorderBrush="#DDD" BorderThickness="1" CornerRadius="6" Background="White">
+                    <ListBox Name="GecmisList" Background="Transparent">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:GecmisKaydi">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding Baslik}" FontSize="11" Foreground="#888" />
+                                    <TextBlock Text="{Binding Ozet}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <!-- ================= Çeviri alanı ================= -->
+        <Grid RowDefinitions="Auto,*,Auto,Auto,Auto">
+
+            <!-- Dil seçimi -->
+            <Grid ColumnDefinitions="*,Auto,*" Margin="0,0,0,8">
+                <StackPanel Spacing="4">
+                    <TextBlock Text="Kaynak dil" FontSize="12" FontWeight="SemiBold" />
+                    <ComboBox Name="KaynakDilBox" HorizontalAlignment="Stretch" MaxDropDownHeight="360" />
+                </StackPanel>
+                <Button Grid.Column="1" Name="DegistirButton" Content="⇄" FontSize="18" Margin="12,0"
+                        VerticalAlignment="Bottom" Click="OnDegistirClick"
+                        ToolTip.Tip="Dilleri (ve çeviriyi kaynağa) değiştir" />
+                <StackPanel Grid.Column="2" Spacing="4">
+                    <TextBlock Text="Hedef dil" FontSize="12" FontWeight="SemiBold" />
+                    <ComboBox Name="HedefDilBox" HorizontalAlignment="Stretch" MaxDropDownHeight="360" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Metin kutuları -->
+            <Grid Grid.Row="1" ColumnDefinitions="*,12,*">
+                <TextBox Name="KaynakMetinBox" Classes="metin"
+                         Watermark="Çevrilecek metni yazın… (Ctrl/⌘ + Enter ile çevir)" />
+                <TextBox Grid.Column="2" Name="CeviriBox" Classes="metin" IsReadOnly="True" Background="#FAFAFB"
+                         Watermark="Çeviri burada görünecek" />
+            </Grid>
+
+            <!-- Düğmeler -->
+            <Grid Grid.Row="2" ColumnDefinitions="*,12,*" Margin="0,8,0,0">
+                <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+                    <Button Name="CevirButton" Classes="accent" Content="Çevir" MinWidth="90"
+                            HorizontalContentAlignment="Center" Click="OnCevirClick" />
+                    <Button Grid.Column="1" Name="IptalButton" Content="İptal" Margin="6,0,0,0" IsEnabled="False"
+                            Click="OnIptalClick" />
+                    <Button Grid.Column="2" Name="TemizleButton" Content="Temizle" Margin="6,0,0,0"
+                            Click="OnTemizleClick" />
+                    <TextBlock Grid.Column="3" Name="SayacText" Text="0 / 500 bayt" FontSize="12" Foreground="#666"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                <Grid Grid.Column="2" ColumnDefinitions="Auto,Auto,*">
+                    <Button Name="KopyalaButton" Content="Kopyala" Click="OnKopyalaClick" />
+                    <Button Grid.Column="1" Name="OkuButton" Content="🔊 Sesli Oku" Margin="6,0,0,0"
+                            Click="OnOkuClick" />
+                    <TextBlock Grid.Column="2" Name="BilgiText" FontSize="12" Foreground="#666"
+                               HorizontalAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                               Margin="8,0,0,0" />
+                </Grid>
+            </Grid>
+
+            <ProgressBar Grid.Row="3" Name="IstekProgress" IsIndeterminate="True" IsVisible="False" Margin="0,8,0,0" />
+
+            <!-- Sözlük: diğer eşleşmeler -->
+            <Border Grid.Row="4" Classes="card" Margin="0,10,0,0">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="section" Text="Sözlük: Diğer Çeviriler" Margin="0,0,0,2" />
+                    <TextBlock Name="AlternatifBosText" Classes="hint"
+                               Text="Çeviri yapıldığında MyMemory çeviri belleğindeki diğer eşleşmeler burada listelenir." />
+                    <ListBox Name="AlternatifList" MaxHeight="170" Background="Transparent" IsVisible="False">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="m:Alternatif">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="{Binding Metin}" FontSize="14" FontWeight="SemiBold"
+                                               TextWrapping="Wrap" />
+                                    <TextBlock Text="{Binding Aciklama}" FontSize="11" Foreground="#777"
+                                               TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
 </Window>
