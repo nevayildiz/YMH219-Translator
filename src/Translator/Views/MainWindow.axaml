@@ -1,0 +1,9 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Translator.Views.MainWindow"
+        Title="YMH219 Çeviri"
+        Width="1180" Height="740" MinWidth="980" MinHeight="600"
+        WindowStartupLocation="CenterScreen">
+    <TextBlock Text="Çok Dilli Sözlük ve Çeviri" HorizontalAlignment="Center" VerticalAlignment="Center"
+               FontSize="22" />
+</Window>

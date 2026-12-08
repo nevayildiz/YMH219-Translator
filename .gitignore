@@ -1,0 +1,27 @@
+# Derleme çıktıları
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+out/
+publish/
+
+# IDE klasörleri
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.DotSettings.user
+
+# NuGet
+*.nupkg
+packages/
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
+
+# Yerel ayarlar (ör. MyMemory e-posta/anahtar) repoya girmez
+ayarlar.json
+*.local.json
