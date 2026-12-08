@@ -111,13 +111,34 @@ Rider / Visual Studio ile `YMH219-Translator.sln` açılıp **Translator** proje
 
 ## Ekran Görüntüleri
 
-<!-- EKRAN_GORUNTULERI -->
+**Çeviri ve sözlük**: çok satırlı İngilizce metin Türkçeye çevrildi; eşleşme kalitesi ve yanıt süresi sağ altta,
+MyMemory çeviri belleğindeki diğer çeviriler "Sözlük" bölümünde, çeviri geçmişi sağda.
+
+![Çeviri](docs/screenshots/ceviri.png)
+
+**Çevrimdışı hata**: Wi-Fi kapalıyken çeviri istendiğinde uygulama donmadan ve kapanmadan bekler, süre dolunca
+durum "Hata" olur ve anlaşılır mesaj gösterilir.
+
+![Çevrimdışı hata](docs/screenshots/cevrimdisi-hata.png)
+
+**Sesli okuma**: çeviri hedef dilin (Türkçe) sesiyle okunurken düğme "Durdur"a dönüşür.
+
+![Sesli okuma](docs/screenshots/sesli-okuma.png)
+
+**Farklı dil ve geçmiş**: Türkçe → Korece çeviri, sözlükte birden fazla öneri; geçmişte önceki çeviriler.
+
+![Korece ve geçmiş](docs/screenshots/korece-gecmis.png)
 
 ## Bilinen Sınırlamalar / Geliştirme Notları
 
 - MyMemory bir istekte en fazla 500 bayt kabul eder; Türkçe karakterler 2 bayt sayıldığı için bu yaklaşık
   250–500 karaktere denk gelir. Daha uzun metinler cümlelere bölünerek gönderilebilir (yapılmadı).
 - Anonim günlük kota sınırlıdır; kota dolunca uygulama uyarı verir.
+- macOS'ta Wi-Fi kapatıldığında istek hemen hata vermek yerine bağlantıyı beklediği için çevrimdışı durum
+  "15 saniye içinde yanıt vermedi" mesajıyla bildirilir; ağ kartı olmayan / DNS'in hemen düştüğü durumlarda
+  "İnternet bağlantınız yok gibi görünüyor" mesajı çıkar.
+- Çeviri belleğinden gelen sonuçlar insanlar tarafından girildiği için bazen bağlamdan kopuk olabilir
+  (ör. Korece örnekte "Günaydın" için "- 수고가 많군" önerisi); makine çevirisi ile çeviri belleği sözlükte ayrıca belirtilir.
 - MyMemory "otomatik dil algılama" desteklemediği için kaynak dil elle seçilir.
 - Çeviri kalitesi servise bağlıdır; kısa ve kalıplaşmış ifadelerde çeviri belleği, diğerlerinde makine çevirisi kullanılır.
 - Sesli okuma, işletim sisteminde o dil için ses yüklüyse çalışır; yoksa nasıl ekleneceği söylenir.
